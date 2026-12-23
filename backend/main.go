@@ -97,7 +97,7 @@ func run() error {
 
 	srv := &http.Server{
 		Addr:              env("FITNESS_LISTEN", ":8099"),
-		Handler:           ingress.Guard(allowed, mux),
+		Handler:           ingress.GuardOptions(ingress.Options{Allowed: allowed, ProxySecret: os.Getenv("FITNESS_PROXY_SECRET")}, mux),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		IdleTimeout:       2 * time.Minute,

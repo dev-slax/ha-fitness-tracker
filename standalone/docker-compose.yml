@@ -1,0 +1,58 @@
+# Fitness Tracker, standalone: an app install needs the Supervisor; this runs
+# the same binary behind an authenticating proxy instead.
+#
+# Put these in a .env file next to this one (never in git):
+#   FT_PROXY_SECRET=<32 random bytes, base64 or hex>
+#   FT_HA_URL=http://192.168.42.15:8123/api/
+#   FT_HA_TOKEN=<a Home Assistant long-lived token>
+#   FT_PORT=8099
+#
+# The app keeps its database in the ft-data volume. Uninstalling deletes it;
+# back the volume up like any other health record.
+
+services:
+  fitness:
+    build:
+      context: ..
+      dockerfile: fitness_tracker/Dockerfile
+    image: dev-slax/ha-fitness-tracker:standalone
+    restart: unless-stopped
+    environment:
+      TZ: America/Toronto
+      FITNESS_DB: /data/fitness.db
+      FITNESS_OPTIONS: /data/options.json
+      FITNESS_ALLOWED_ADDR: "172.30.32.2"
+      FITNESS_PROXY_SECRET: ${FT_PROXY_SECRET:?set FT_PROXY_SECRET in .env}
+      FITNESS_HA_URL: ${FT_HA_URL}
+      SUPERVISOR_TOKEN: ${FT_HA_TOKEN}
+    volumes:
+      - ft-data:/data
+      - ./options.json:/data/options.json:ro
+    networks:
+      ft:
+        ipv4_address: 172.30.32.3
+
+  proxy:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    depends_on:
+      - fitness
+    environment:
+      FT_PROXY_SECRET: ${FT_PROXY_SECRET:?set FT_PROXY_SECRET in .env}
+    volumes:
+      - ./nginx/default.conf.template:/etc/nginx/templates/default.conf.template:ro
+      - ./nginx/htpasswd:/etc/nginx/htpasswd:ro
+    ports:
+      - "${FT_PORT:-8099}:8080"
+    networks:
+      ft:
+        ipv4_address: 172.30.32.2
+
+networks:
+  ft:
+    ipam:
+      config:
+        - subnet: 172.30.32.0/24
+
+volumes:
+  ft-data:
