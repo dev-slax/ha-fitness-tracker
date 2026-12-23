@@ -69,6 +69,14 @@ You need Home Assistant Operating System on a 64-bit PC or a 64-bit ARM device s
 
 New versions show an **Update** button in Home Assistant. See the [guide](fitness_tracker/README.md) for sensors that work and everyday use, and the [changelog](fitness_tracker/CHANGELOG.md) for what is new.
 
+### Standalone, without the Supervisor
+
+A container install (Home Assistant Core in Docker) has no Supervisor and no ingress, so
+this app cannot be installed as an app there. `standalone/` runs the same binary behind
+an nginx proxy that authenticates the person, replaces the identity headers and proves
+itself with a shared secret. See `standalone/README.md` and
+`docs/security-audit-2026-12-23.md`.
+
 ### Sensors to choose on an iPhone
 
 On an iPhone, Apple Health sensors are off until you turn them on in the Home Assistant app, under **Settings > Companion app > Sensors > Apple Health Sensors**. Turn on these three and choose them for yourself in Fitness Tracker:

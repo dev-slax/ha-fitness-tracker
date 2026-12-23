@@ -85,7 +85,9 @@ func Decode(w http.ResponseWriter, r *http.Request, v any) bool {
 	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, maxBody))
 	dec.DisallowUnknownFields()
 	if err := dec.Decode(v); err != nil {
-		Error(w, http.StatusBadRequest, "The request could not be read: "+err.Error())
+		// The decoder's own message names fields of our structs, which is not
+		// something a page or a stranger needs to read back.
+		Error(w, http.StatusBadRequest, "The request could not be read.")
 		return false
 	}
 	return true

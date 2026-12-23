@@ -1,0 +1,6 @@
+{
+  "custom_css": true,
+  "route_search": false,
+  "place_server": "https://nominatim.openstreetmap.org",
+  "route_server": "https://routing.openstreetmap.de/routed-foot"
+}

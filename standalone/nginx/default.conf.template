@@ -1,0 +1,33 @@
+# Fitness Tracker, standalone: the login is basic auth in front of the app, and
+# this server is the only thing that may talk to it.
+#
+# The app believes a named user when the request comes from the allowlisted
+# address and carries the shared secret. Both are set here:
+#   * the address is this container's fixed IP on the compose network
+#   * the secret is in FT_PROXY_SECRET, filled in from the environment
+#
+# proxy_set_header replaces a header of the same name coming from the browser,
+# so a request cannot name itself. Setting X-Remote-User-* is therefore safe
+# only because they are set unconditionally for every request.
+
+server {
+    listen 8080;
+    server_name _;
+
+    auth_basic "Fitness Tracker";
+    auth_basic_user_file /etc/nginx/htpasswd;
+
+    client_max_body_size 8m;
+
+    proxy_set_header X-Remote-User-Id $remote_user;
+    proxy_set_header X-Remote-User-Name $remote_user;
+    proxy_set_header X-Remote-User-Display-Name $remote_user;
+    proxy_set_header X-Ft-Proxy-Secret ${FT_PROXY_SECRET};
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_http_version 1.1;
+
+    location / {
+        proxy_pass http://172.30.32.3:8099;
+    }
+}
